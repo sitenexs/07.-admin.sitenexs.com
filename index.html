@@ -3,327 +3,2143 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sitenexs - Admin Panel</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <title>Sitenexs Admin Console — Intelijen Data, Grafik &amp; Navigasi</title>
+
+    <!-- Meta SEO -->
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="Panel admin Sitenexs untuk memantau data user lengkap, postingan, paket & masa habis, kunjungan harian, pertumbuhan user baru, grafik bulat & line, serta manajemen link admin.">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="https://sitenexs.com/assets/logo/logo.png">
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
     <style>
         :root {
             --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --bg: #f8fafc;
-            --card: #ffffff;
+            --primary-dark: #1d4ed8;
+            --primary-light: #eff6ff;
+            --accent: #10b981;
+            --accent-light: #ecfdf5;
+            --warning: #f59e0b;
+            --warning-light: #fffbeb;
+            --purple: #7c3aed;
+            --purple-light: #f5f3ff;
+            --danger: #ef4444;
+            --danger-light: #fef2f2;
+            --sidebar-bg: #0f172a;
+            --sidebar-hover: #1e293b;
+            --sidebar-text: #94a3b8;
+            --sidebar-width: 268px;
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
             --text-main: #0f172a;
-            --text-muted: #64748b;
-            --border: #e2e8f0;
-            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+            --text-muted: #475569;
+            --border-subtle: #e2e8f0;
+            --border-medium: #cbd5e1;
+            --border-accent: #93c5fd;
+            --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+            --radius-sm: 0.375rem;
+            --radius-md: 0.625rem;
+            --radius-lg: 0.875rem;
+            --radius-xl: 1.25rem;
+            --radius-full: 9999px;
+            --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
-
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; font-size: 15px; width: 100%; }
         body {
-            background: var(--bg);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
             color: var(--text-main);
-        }
-
-        .admin-container {
-            width: 100%;
-            max-width: 1200px;
-            background: var(--bg);
+            line-height: 1.55;
+            overflow-x: hidden;
+            display: flex;
             min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { text-decoration: none; color: inherit; }
+        button, input, select, textarea { font-family: inherit; outline: none; }
+
+        /* SIDEBAR ADMIN */
+        .sidebar {
+            width: var(--sidebar-width);
+            max-width: 85vw;
+            background: var(--sidebar-bg);
+            color: #ffffff;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 1200;
             display: flex;
             flex-direction: column;
-            padding-bottom: 40px;
+            transform: translateX(-100%);
+            transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 4px 0 24px rgba(15, 23, 42, 0.18);
         }
+        .sidebar.open { transform: translateX(0); }
 
-        .header {
-            background: var(--card);
-            padding: 20px 24px;
+        .sidebar-header {
+            height: 68px;
+            padding: 0 1.25rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-            z-index: 10;
-            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
-
-        .header-left {
+        .sidebar-brand {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 0.65rem;
         }
-
-        .header img {
-            width: 48px;
-            height: 48px;
-            border-radius: 10px;
-            object-fit: contain;
-            background: var(--bg);
-            padding: 4px;
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow-sm);
+        .sidebar-brand img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.16);
         }
+        .sidebar-brand-name { font-size: 1rem; font-weight: 800; color: #ffffff; line-height: 1.15; display: block; }
+        .sidebar-brand-sub { font-size: 0.68rem; font-weight: 700; color: var(--sidebar-text); letter-spacing: 0.04em; }
 
-        .header-info h1 {
-            font-size: 1.2rem;
-            color: var(--text-main);
-            font-weight: 800;
-            letter-spacing: -0.3px;
-        }
-
-        .header-info p {
-            font-size: 0.75rem;
-            color: var(--primary);
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            margin-top: 2px;
-        }
-
-        .badge-admin {
-            background: rgba(37, 99, 235, 0.1);
-            color: var(--primary);
-            font-size: 0.75rem;
-            font-weight: 700;
-            padding: 6px 12px;
-            border-radius: 20px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .search-container {
-            padding: 24px 24px 0 24px;
-        }
-
-        .search-box {
-            display: flex;
-            align-items: center;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 14px 18px;
-            box-shadow: var(--shadow-sm);
-            transition: all 0.2s ease;
-        }
-
-        .search-box:focus-within {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
-
-        .search-box input {
+        .sidebar-close {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--sidebar-text);
             border: none;
-            outline: none;
-            width: 100%;
-            margin-left: 12px;
-            font-size: 0.95rem;
-            color: var(--text-main);
-            background: transparent;
-            font-weight: 500;
+            width: 34px;
+            height: 34px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sidebar-close:hover { color: #ffffff; background: rgba(255, 255, 255, 0.14); }
+
+        .sidebar-nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .sidebar-section-label {
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #64748b;
+            padding: 0.75rem 0.75rem 0.35rem;
+        }
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.65rem 0.85rem;
+            border-radius: var(--radius-md);
+            color: var(--sidebar-text);
+            font-size: 0.84rem;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        .sidebar-link i { width: 18px; text-align: center; font-size: 0.9rem; }
+        .sidebar-link:hover { background: var(--sidebar-hover); color: #ffffff; }
+        .sidebar-link.active {
+            background: var(--primary);
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
         }
 
-        .search-box input::placeholder {
-            color: var(--text-muted);
+        .sidebar-footer {
+            padding: 0.9rem 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+        .sidebar-ext-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.6rem 0.8rem;
+            border-radius: var(--radius-md);
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.08);
+            color: #f8fafc;
+            transition: var(--transition);
+        }
+        .sidebar-ext-btn:hover { background: rgba(255, 255, 255, 0.15); }
+
+        .sidebar-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(3px);
+            z-index: 1150;
+            display: none;
+        }
+        .sidebar-backdrop.show { display: block; }
+
+        @media (min-width: 1025px) {
+            .sidebar { transform: translateX(0); }
+            .sidebar-close { display: none; }
+            .main-shell { margin-left: var(--sidebar-width); }
         }
 
-        .menu-container {
-            padding: 24px;
+        /* MAIN SHELL & TOPBAR */
+        .main-shell {
+            flex: 1;
+            min-width: 0;
             display: flex;
             flex-direction: column;
         }
 
-        .menu-title {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            font-weight: 700;
-            margin-bottom: 16px;
-            margin-left: 4px;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-        }
-
-        .menu-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 16px;
-        }
-
-        @media (min-width: 768px) {
-            .menu-grid { grid-template-columns: repeat(2, 1fr); }
-        }
-
-        @media (min-width: 1024px) {
-            .menu-grid { grid-template-columns: repeat(3, 1fr); }
-        }
-
-        .menu-item {
-            background: var(--card);
+        .topbar {
+            height: 68px;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            position: sticky;
+            top: 0;
+            z-index: 900;
             display: flex;
             align-items: center;
-            padding: 18px;
-            border-radius: 14px;
-            text-decoration: none;
+            justify-content: space-between;
+            padding: 0 1.5rem;
+            box-shadow: var(--shadow-xs);
+        }
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            min-width: 0;
+        }
+        .menu-toggle-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-medium);
+            background: #ffffff;
             color: var(--text-main);
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow-sm);
-            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        @media (min-width: 1025px) { .menu-toggle-btn { display: none; } }
+
+        .topbar-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 0.32rem 0.75rem;
+            border-radius: var(--radius-full);
+            background: var(--accent-light);
+            color: #047857;
+            border: 1px solid #a7f3d0;
+        }
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10b981;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.55rem 1rem;
+            font-size: 0.82rem;
+            font-weight: 700;
+            border-radius: var(--radius-md);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .btn-sm { padding: 0.4rem 0.75rem; font-size: 0.76rem; }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+        }
+        .btn-primary:hover { transform: translateY(-1px); }
+        .btn-secondary {
+            background: #ffffff;
+            color: var(--text-main);
+            border-color: var(--border-medium);
+        }
+        .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+        .btn-danger-outline {
+            background: var(--danger-light);
+            color: #b91c1c;
+            border-color: #fecaca;
+        }
+        .btn-danger-outline:hover { background: var(--danger); color: #ffffff; }
+
+        /* CONTENT CONTAINER */
+        .page-body {
+            padding: 1.5rem;
+            max-width: 1360px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
         }
 
-        .menu-item:hover {
-            border-color: var(--primary);
-            transform: translateY(-3px);
-            box-shadow: var(--shadow-md);
+        /* KPI STATS GRID */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 0.9rem;
         }
-
-        .menu-item:active {
-            background: #f1f5f9;
-            transform: scale(0.98);
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1rem;
+            box-shadow: var(--shadow-xs);
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
         }
-
-        .icon-box {
-            width: 42px;
-            height: 42px;
-            border-radius: 10px;
-            background: rgba(37, 99, 235, 0.1);
-            color: var(--primary);
+        .kpi-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .kpi-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: var(--radius-sm);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.15rem;
-            margin-right: 16px;
-            transition: background 0.2s ease, color 0.2s ease;
-        }
-
-        .menu-item:hover .icon-box {
-            background: var(--primary);
-            color: #ffffff;
-        }
-
-        .menu-text {
-            flex: 1;
             font-size: 0.95rem;
+        }
+        .kpi-label {
+            font-size: 0.72rem;
             font-weight: 700;
+            color: var(--text-muted);
+        }
+        .kpi-value {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.1;
+        }
+
+        /* PANEL SECTION CARD */
+        .panel-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 1.35rem 1.5rem;
+            box-shadow: var(--shadow-sm);
+        }
+        .panel-head {
             display: flex;
             align-items: center;
-            gap: 6px;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.85rem;
+            margin-bottom: 1.15rem;
+            padding-bottom: 0.85rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .panel-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .panel-sub {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-top: 0.15rem;
         }
 
-        .arrow {
-            color: var(--border);
-            font-size: 0.85rem;
-            transition: transform 0.2s ease, color 0.2s ease;
+        /* CHARTS GRID (BULAT + LINE) */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.35fr;
+            gap: 1.35rem;
+        }
+        .chart-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 1.35rem 1.5rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+        }
+        .chart-canvas-wrap {
+            position: relative;
+            height: 290px;
+            width: 100%;
+            margin-top: 0.5rem;
         }
 
-        .menu-item:hover .arrow {
+        /* DAILY VISITS & NEW SIGNUPS SECTION */
+        .visits-split-grid {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 1.25rem;
+        }
+        .table-scroll {
+            width: 100%;
+            overflow-x: auto;
+            max-height: 340px;
+            overflow-y: auto;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+        }
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.8rem;
+        }
+        table.data-table th {
+            position: sticky;
+            top: 0;
+            background: #f8fafc;
+            color: var(--text-muted);
+            font-weight: 800;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 0.65rem 0.8rem;
+            border-bottom: 1px solid var(--border-subtle);
+            z-index: 2;
+        }
+        table.data-table td {
+            padding: 0.65rem 0.8rem;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+        table.data-table tr:hover td { background: #f8fafc; }
+
+        .visit-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 0.2rem 0.55rem;
+            border-radius: var(--radius-full);
+        }
+        .visit-pill.web { background: var(--primary-light); color: var(--primary-dark); }
+        .visit-pill.comm { background: var(--accent-light); color: #047857; }
+        .visit-pill.both { background: var(--purple-light); color: var(--purple); }
+
+        .signup-feed-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            max-height: 340px;
+            overflow-y: auto;
+        }
+        .signup-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.7rem 0.85rem;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            background: #f8fafc;
+        }
+        .signup-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1.5px solid #ffffff;
+            box-shadow: var(--shadow-xs);
+            flex-shrink: 0;
+        }
+
+        /* FULL USER INTELLIGENCE DIRECTORY */
+        .directory-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1.15rem;
+        }
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-body);
+            border: 1px solid var(--border-medium);
+            border-radius: var(--radius-md);
+            padding: 0.48rem 0.85rem;
+            width: 100%;
+            max-width: 340px;
+        }
+        .search-box:focus-within {
+            border-color: var(--primary);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+        .search-box i { color: var(--text-muted); font-size: 0.82rem; }
+        .search-box input {
+            border: none;
+            background: transparent;
+            width: 100%;
+            font-size: 0.84rem;
+            color: var(--text-main);
+        }
+
+        .users-full-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.1rem;
+        }
+        .user-intel-card {
+            background: #ffffff;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1.15rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            box-shadow: var(--shadow-xs);
+            transition: var(--transition);
+        }
+        .user-intel-card:hover {
+            border-color: var(--border-accent);
+            box-shadow: var(--shadow-md);
+        }
+        .user-intel-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+        .user-intel-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 0;
+        }
+        .user-intel-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary-light);
+            flex-shrink: 0;
+        }
+        .badge-img {
+            width: 15px;
+            height: 15px;
+            object-fit: contain;
+            vertical-align: middle;
+        }
+        .chip-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 0.2rem 0.6rem;
+            border-radius: var(--radius-full);
+        }
+        .chip-badge.pkg { background: var(--primary-light); color: var(--primary-dark); }
+        .chip-badge.verified { background: #dbeafe; color: #1e40af; }
+        .chip-badge.pro { background: #fef3c7; color: #b45309; }
+        .chip-badge.std { background: #f1f5f9; color: var(--text-muted); }
+
+        .user-meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.45rem 0.75rem;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            background: #f8fafc;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 0.7rem 0.85rem;
+        }
+        .user-meta-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.4rem;
+            word-break: break-word;
+        }
+        .user-meta-item i {
             color: var(--primary);
-            transform: translateX(3px);
+            margin-top: 0.18rem;
+            width: 14px;
+            flex-shrink: 0;
+        }
+
+        .biz-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.65rem 0.8rem;
+            border-radius: var(--radius-md);
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+        }
+        .biz-strip-left {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            min-width: 0;
+        }
+        .biz-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-sm);
+            object-fit: cover;
+            background: #ffffff;
+            border: 1px solid #93c5fd;
+            flex-shrink: 0;
+        }
+        .biz-title { font-size: 0.82rem; font-weight: 800; color: var(--text-main); }
+        .biz-sub { font-size: 0.72rem; color: var(--text-muted); }
+
+        .user-posts-box {
+            border-top: 1px dashed var(--border-medium);
+            padding-top: 0.65rem;
+        }
+        .user-posts-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.45rem;
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+        .btn-view-posts {
+            background: var(--bg-body);
+            border: 1px solid var(--border-medium);
+            color: var(--primary);
+            padding: 0.25rem 0.6rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-view-posts:hover { background: var(--primary-light); border-color: var(--primary); }
+        .mini-post-list {
+            display: none;
+            flex-direction: column;
+            gap: 0.4rem;
+            max-height: 150px;
+            overflow-y: auto;
+            margin-top: 0.4rem;
+        }
+        .mini-post-list.open { display: flex; }
+        .mini-post-item {
+            background: #f8fafc;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 0.45rem 0.65rem;
+            font-size: 0.74rem;
+        }
+        .mini-post-item strong { color: var(--text-main); display: block; }
+        .mini-post-item span { color: var(--text-muted); font-size: 0.7rem; }
+
+        /* ADD LINK FORM & ADMIN LINKS GRID */
+        .add-link-form {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            background: #f8fafc;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1rem;
+            margin-bottom: 1.15rem;
+        }
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        .form-field label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+        .form-field input,
+        .form-field select {
+            background: #ffffff;
+            border: 1px solid var(--border-medium);
+            border-radius: var(--radius-md);
+            padding: 0.5rem 0.7rem;
+            font-size: 0.82rem;
+            color: var(--text-main);
+        }
+        .form-field input:focus,
+        .form-field select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+        .form-field.span-2 { grid-column: span 2; }
+        .form-field.span-4 { grid-column: span 4; display: flex; flex-direction: row; justify-content: flex-end; gap: 0.5rem; }
+
+        .links-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1.15rem;
+        }
+        .filter-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+        .filter-tab {
+            padding: 0.4rem 0.85rem;
+            border-radius: var(--radius-full);
+            border: 1px solid var(--border-medium);
+            background: var(--bg-body);
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .filter-tab:hover { border-color: var(--primary); color: var(--primary); }
+        .filter-tab.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+
+        .admin-links-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+        .link-card {
+            background: #ffffff;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1.15rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: var(--transition);
+        }
+        .link-card:hover {
+            border-color: var(--border-accent);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+        .link-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .link-icon-box {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .link-cat-badge {
+            font-size: 0.66rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 0.18rem 0.55rem;
+            border-radius: var(--radius-full);
+            background: var(--bg-body);
+            color: var(--text-muted);
+            border: 1px solid var(--border-subtle);
+        }
+        .link-card-title {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 0.25rem;
+        }
+        .link-card-path {
+            font-family: monospace;
+            font-size: 0.74rem;
+            color: var(--primary);
+            background: var(--primary-light);
+            padding: 0.2rem 0.5rem;
+            border-radius: var(--radius-sm);
+            display: inline-block;
+            margin-bottom: 0.6rem;
+            word-break: break-all;
+        }
+        .link-card-desc {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+        .link-card-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 0.8rem;
+        }
+        .btn-go {
+            flex: 1;
+            background: var(--primary);
+            color: #ffffff;
+            padding: 0.48rem 0.75rem;
+            border-radius: var(--radius-md);
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            transition: var(--transition);
+        }
+        .btn-go:hover { background: var(--primary-dark); }
+        .btn-icon-action {
+            width: 34px;
+            height: 34px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-medium);
+            background: var(--bg-body);
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-icon-action:hover { color: var(--primary); border-color: var(--primary); background: var(--primary-light); }
+        .btn-icon-action.del:hover { color: #ffffff; background: var(--danger); border-color: var(--danger); }
+
+        /* TOAST */
+        .toast-msg {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 0.7rem 1.1rem;
+            border-radius: var(--radius-md);
+            font-size: 0.8rem;
+            font-weight: 700;
+            z-index: 9999;
+            opacity: 0;
+            transform: translateY(14px);
+            transition: var(--transition);
+            box-shadow: var(--shadow-md);
+        }
+        .toast-msg.show { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 1200px) {
+            .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 1024px) {
+            .charts-grid,
+            .visits-split-grid,
+            .users-full-grid { grid-template-columns: 1fr; }
+            .admin-links-grid { grid-template-columns: repeat(2, 1fr); }
+            .add-link-form { grid-template-columns: 1fr 1fr; }
+            .form-field.span-4 { grid-column: span 2; }
+        }
+        @media (max-width: 640px) {
+            .page-body { padding: 1rem; gap: 1rem; }
+            .topbar { padding: 0 1rem; }
+            .status-chip .chip-label { display: none; }
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 0.65rem; }
+            .admin-links-grid,
+            .add-link-form,
+            .user-meta-grid { grid-template-columns: 1fr; }
+            .form-field.span-2,
+            .form-field.span-4 { grid-column: span 1; }
+            .search-box { max-width: 100%; }
         }
     </style>
 </head>
 <body>
-    <div class="admin-container">
-        
-        <header class="header">
-            <div class="header-left">
-                <img src="https://sitenexs.com/assets/logo/logo.png" alt="Sitenexs" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=S&background=2563eb&color=fff';">
-                <div class="header-info">
-                    <h1>Control Panel</h1>
-                    <p>Admin Sitenexs</p>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
+                <img src="https://sitenexs.com/assets/logo/logo.png" alt="Logo Sitenexs" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Sitenexs&background=2563eb&color=fff&size=64&rounded=true';">
+                <div>
+                    <span class="sidebar-brand-name">Sitenexs Admin</span>
+                    <span class="sidebar-brand-sub">CONTROL PANEL</span>
                 </div>
             </div>
-            <div class="badge-admin">
-                <i class="fas fa-shield-alt"></i> Active Session
+            <button type="button" class="sidebar-close" id="closeSidebarBtn" aria-label="Tutup Menu">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Navigasi Panel Admin">
+            <span class="sidebar-section-label">Dashboard &amp; Grafik</span>
+            <a href="#ringkasan-kpi" class="sidebar-link active">
+                <i class="fas fa-gauge-high"></i>
+                <span>Ringkasan KPI</span>
+            </a>
+            <a href="#grafik-data" class="sidebar-link">
+                <i class="fas fa-chart-pie"></i>
+                <span>Grafik Bulat &amp; Line</span>
+            </a>
+            <a href="#kunjungan-pertumbuhan" class="sidebar-link">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>Kunjungan &amp; User Baru</span>
+            </a>
+            <a href="#data-user-lengkap" class="sidebar-link">
+                <i class="fas fa-address-card"></i>
+                <span>Data User &amp; Postingan</span>
+            </a>
+
+            <span class="sidebar-section-label">Halaman Admin</span>
+            <div id="sidebarDynamicLinks"></div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="https://sitenexs.com/" target="_blank" rel="noopener noreferrer" class="sidebar-ext-btn">
+                <i class="fas fa-globe"></i> Situs Utama (sitenexs.com)
+            </a>
+            <a href="https://sitenexs.com/community" target="_blank" rel="noopener noreferrer" class="sidebar-ext-btn">
+                <i class="fas fa-comments"></i> Komunitas Sitenexs
+            </a>
+        </div>
+    </aside>
+
+    <!-- MAIN SHELL -->
+    <div class="main-shell">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" class="menu-toggle-btn" id="openSidebarBtn" aria-label="Buka Menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="topbar-title">Panel Admin Sitenexs</h1>
+            </div>
+
+            <div class="topbar-right">
+                <span class="status-chip" id="dbStatusChip">
+                    <span class="status-dot"></span>
+                    <span class="chip-label">Firestore Terhubung</span>
+                </span>
+                <button type="button" class="btn btn-secondary" id="refreshDataBtn" title="Muat ulang semua data &amp; grafik">
+                    <i class="fas fa-rotate-right"></i>
+                    <span>Refresh</span>
+                </button>
             </div>
         </header>
 
-        <div class="search-container">
-            <div class="search-box">
-                <i class="fas fa-search" style="color: var(--text-muted)"></i>
-                <input type="text" id="searchInput" placeholder="Cari menu atau fitur...">
-            </div>
-        </div>
+        <main class="page-body">
+            <!-- KPI METRICS -->
+            <section id="ringkasan-kpi" class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-top">
+                        <span class="kpi-label">Total User</span>
+                        <div class="kpi-icon" style="background: var(--primary-light); color: var(--primary);">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                    <span class="kpi-value" id="kpiUsers">0</span>
+                </div>
 
-        <div class="menu-container">
-            <div class="menu-title">Ringkasan Sistem & Manajemen</div>
-            
-            <div class="menu-grid" id="menuGrid">
-                
-                <!-- Menu Kelola Event -->
-                <a href="https://adminpage.sitenexs.com/event" class="menu-item">
-                    <div class="icon-box"><i class="fas fa-calendar-alt"></i></div>
-                    <span class="menu-text">Kelola Event</span>
-                    <i class="fas fa-chevron-right arrow"></i>
-                </a>
+                <div class="kpi-card">
+                    <div class="kpi-top">
+                        <span class="kpi-label">Total Postingan</span>
+                        <div class="kpi-icon" style="background: var(--accent-light); color: var(--accent);">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                    </div>
+                    <span class="kpi-value" id="kpiPosts">0</span>
+                </div>
 
-                <a href="https://adminpage.sitenexs.com/verifikasi-centang-biru" class="menu-item">
-                    <div class="icon-box"><i class="fas fa-check-circle"></i></div>
-                    <span class="menu-text">Verifikasi</span>
-                    <i class="fas fa-chevron-right arrow"></i>
-                </a>
+                <div class="kpi-card">
+                    <div class="kpi-top">
+                        <span class="kpi-label">Kunjungan Harian</span>
+                        <div class="kpi-icon" style="background: var(--warning-light); color: var(--warning);">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                    </div>
+                    <span class="kpi-value" id="kpiDailyVisits">0</span>
+                </div>
 
-                <a href="https://adminpage.sitenexs.com/tim" class="menu-item">
-                    <div class="icon-box"><i class="fas fa-laptop-code"></i></div>
-                    <span class="menu-text">Tim Pengembang</span>
-                    <i class="fas fa-chevron-right arrow"></i>
-                </a>
+                <div class="kpi-card">
+                    <div class="kpi-top">
+                        <span class="kpi-label">Baru Daftar (7 Hr)</span>
+                        <div class="kpi-icon" style="background: var(--purple-light); color: var(--purple);">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                    </div>
+                    <span class="kpi-value" id="kpiNewSignups">0</span>
+                </div>
 
-                <a href="https://adminpage.sitenexs.com/tampilan/editPaketDiTampilanUtama" class="menu-item">
-                    <div class="icon-box"><i class="fas fa-edit"></i></div>
-                    <span class="menu-text">Edit paket di halaman utama</span>
-                    <i class="fas fa-chevron-right arrow"></i>
-                </a>
+                <div class="kpi-card">
+                    <div class="kpi-top">
+                        <span class="kpi-label">Akun Ber-Lencana</span>
+                        <div class="kpi-icon" style="background: #e0f2fe; color: #0284c7;">
+                            <i class="fas fa-certificate"></i>
+                        </div>
+                    </div>
+                    <span class="kpi-value" id="kpiBadgedUsers">0</span>
+                </div>
 
-                <a href="https://adminpage.sitenexs.com/langgananUser/" class="menu-item">
-                    <div class="icon-box"><i class="fas fa-file-invoice-dollar"></i></div>
-                    <span class="menu-text">Paket & User</span>
-                    <i class="fas fa-chevron-right arrow"></i>
-                </a>
+                <div class="kpi-card">
+                    <div class="kpi-top">
+                        <span class="kpi-label">Link Admin</span>
+                        <div class="kpi-icon" style="background: var(--danger-light); color: var(--danger);">
+                            <i class="fas fa-link"></i>
+                        </div>
+                    </div>
+                    <span class="kpi-value" id="kpiLinks">0</span>
+                </div>
+            </section>
 
-                <a href="https://adminpage.sitenexs.com/userBot" class="menu-item">
-                    <div class="icon-box"><i class="fas fa-robot"></i></div>
-                    <span class="menu-text">Kelola Bot</span>
-                    <i class="fas fa-chevron-right arrow"></i>
-                </a>
+            <!-- GRAFIK BULAT & GRAFIK LINE -->
+            <section id="grafik-data" class="charts-grid">
+                <!-- GRAFIK BULAT -->
+                <div class="chart-card">
+                    <div class="panel-head" style="margin-bottom: 0.5rem;">
+                        <div>
+                            <h2 class="panel-title">
+                                <i class="fas fa-chart-pie" style="color: var(--primary);"></i>
+                                Grafik Bulat (Paket, Lencana &amp; Kunjungan)
+                            </h2>
+                            <p class="panel-sub">Proporsi paket langganan, lencana user, dan kunjungan sitenexs.com vs komunitas</p>
+                        </div>
+                        <select id="pieChartSelect" class="btn btn-secondary" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;">
+                            <option value="badges_packages">Paket &amp; Lencana User</option>
+                            <option value="site_visits">Kunjungan sitenexs.com vs Komunitas</option>
+                            <option value="posts_by_user">Distribusi Post per User</option>
+                        </select>
+                    </div>
+                    <div class="chart-canvas-wrap">
+                        <canvas id="pieChartCanvas"></canvas>
+                    </div>
+                </div>
 
-                <a href="https://adminpage.sitenexs.com/iklan" class="menu-item">
-                    <div class="icon-box"><i class="fas fa-bullhorn"></i></div>
-                    <span class="menu-text">Admin Iklan</span>
-                    <i class="fas fa-chevron-right arrow"></i>
-                </a>
+                <!-- GRAFIK LINE -->
+                <div class="chart-card">
+                    <div class="panel-head" style="margin-bottom: 0.5rem;">
+                        <div>
+                            <h2 class="panel-title">
+                                <i class="fas fa-chart-line" style="color: var(--accent);"></i>
+                                Grafik Line (Pertumbuhan Harian &amp; Baru Daftar)
+                            </h2>
+                            <p class="panel-sub">Kunjungan harian sitenexs.com &amp; komunitas serta pertumbuhan user baru daftar</p>
+                        </div>
+                        <select id="lineChartSelect" class="btn btn-secondary" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;">
+                            <option value="daily_visits">Pertumbuhan Kunjungan Harian</option>
+                            <option value="new_signups">Grafik User Baru Daftar</option>
+                            <option value="posts_growth">Pertumbuhan Postingan Harian</option>
+                        </select>
+                    </div>
+                    <div class="chart-canvas-wrap">
+                        <canvas id="lineChartCanvas"></canvas>
+                    </div>
+                </div>
+            </section>
 
-                <a href="grafik.html" class="menu-item">
-                    <div class="icon-box"><i class="fas fa-chart-pie"></i></div>
-                    <span class="menu-text">Grafik Analitik</span>
-                    <i class="fas fa-chevron-right arrow"></i>
-                </a>
+            <!-- KUNJUNGAN HARIAN SITENEXS.COM / KOMUNITAS & USER BARU DAFTAR -->
+            <section id="kunjungan-pertumbuhan" class="visits-split-grid">
+                <!-- SIAPA SAJA YANG MENGUNJUNGI SITENEXS.COM ATAU KOMUNITAS -->
+                <div class="panel-card" style="margin: 0;">
+                    <div class="panel-head">
+                        <div>
+                            <h2 class="panel-title">
+                                <i class="fas fa-compass" style="color: var(--primary);"></i>
+                                Pengunjung sitenexs.com &amp; Komunitas
+                            </h2>
+                            <p class="panel-sub">Siapa saja yang mengunjungi halaman utama atau komunitas beserta waktu terakhirnya</p>
+                        </div>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Pengguna</th>
+                                    <th>Halaman</th>
+                                    <th>Terakhir Dikunjungi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="visitorsTableBody">
+                                <tr><td colspan="3" style="text-align:center; color:var(--text-muted);">Memuat data kunjungan...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
 
-            </div>
-        </div>
+                <!-- USER TERBARU / BARU DAFTAR -->
+                <div class="panel-card" style="margin: 0;">
+                    <div class="panel-head">
+                        <div>
+                            <h2 class="panel-title">
+                                <i class="fas fa-user-clock" style="color: var(--accent);"></i>
+                                User Terbaru (Baru Daftar)
+                            </h2>
+                            <p class="panel-sub">Daftar akun terbaru yang mendaftar dan aktivitasnya</p>
+                        </div>
+                    </div>
+                    <div class="signup-feed-list" id="recentSignupsList">
+                        <div style="text-align:center; color:var(--text-muted); font-size:0.8rem; padding:1rem;">Memuat user baru daftar...</div>
+                    </div>
+                </div>
+            </section>
 
+            <!-- SEMUA DATA USER LENGKAP + POSTINGAN + LENCANA + PAKET & MASA HABIS -->
+            <section id="data-user-lengkap" class="panel-card">
+                <div class="panel-head">
+                    <div>
+                        <h2 class="panel-title">
+                            <i class="fas fa-id-badge" style="color: var(--primary);"></i>
+                            Data User Lengkap, Bisnis, Lencana, Paket &amp; Postingan
+                        </h2>
+                        <p class="panel-sub">Nama, telepon, foto profil, email, bisnis, foto bisnis, email bisnis, lencana, paket &amp; masa habis, serta postingan yang dibuat</p>
+                    </div>
+                </div>
+
+                <div class="directory-toolbar">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="userSearchInput" placeholder="Cari nama, email, telepon, bisnis, atau paket...">
+                    </div>
+                    <select id="userFilterSelect" class="btn btn-secondary" style="padding: 0.45rem 0.85rem; font-size: 0.78rem;">
+                        <option value="all">Semua User</option>
+                        <option value="has_posts">Memiliki Postingan</option>
+                        <option value="verified">Centang Biru</option>
+                        <option value="pro_badge">Lencana Pro</option>
+                        <option value="paid_pkg">Paket Berbayar</option>
+                    </select>
+                </div>
+
+                <div class="users-full-grid" id="usersFullGrid">
+                    <div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:1.5rem;">Memuat data user lengkap...</div>
+                </div>
+            </section>
+
+            <!-- KELOLA & TAMBAH LINK HALAMAN ADMIN KE FIREBASE -->
+            <section id="kelola-link-admin" class="panel-card">
+                <div class="panel-head">
+                    <div>
+                        <h2 class="panel-title">
+                            <i class="fas fa-link" style="color: var(--primary);"></i>
+                            Semua Link Halaman Admin (Tambah &amp; Simpan ke Firebase)
+                        </h2>
+                        <p class="panel-sub">Tambahkan link halaman admin baru—otomatis tersimpan ke koleksi Firestore <code>admin_links</code></p>
+                    </div>
+                </div>
+
+                <form id="addAdminLinkForm" class="add-link-form">
+                    <div class="form-field">
+                        <label for="newLinkTitle">Nama Halaman Admin</label>
+                        <input type="text" id="newLinkTitle" placeholder="Contoh: Kelola Transaksi" required>
+                    </div>
+
+                    <div class="form-field span-2">
+                        <label for="newLinkUrl">URL Lengkap Halaman Admin</label>
+                        <input type="url" id="newLinkUrl" placeholder="https://adminpage.sitenexs.com/transaksi" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="newLinkCategory">Kategori</label>
+                        <select id="newLinkCategory">
+                            <option value="konten">Event &amp; Iklan</option>
+                            <option value="langganan">Langganan &amp; Paket</option>
+                            <option value="user">Tim, Bot &amp; Verifikasi</option>
+                            <option value="umum">Lainnya</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field span-2">
+                        <label for="newLinkDesc">Deskripsi Singkat</label>
+                        <input type="text" id="newLinkDesc" placeholder="Fungsi singkat halaman admin ini..." required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="newLinkIcon">Ikon (Font Awesome)</label>
+                        <select id="newLinkIcon">
+                            <option value="fa-sliders">Pengaturan (Sliders)</option>
+                            <option value="fa-calendar-check">Event (Calendar)</option>
+                            <option value="fa-bullhorn">Iklan (Bullhorn)</option>
+                            <option value="fa-id-card">Langganan (ID Card)</option>
+                            <option value="fa-tags">Paket (Tags)</option>
+                            <option value="fa-users-gear">Tim (Users Gear)</option>
+                            <option value="fa-robot">Bot (Robot)</option>
+                            <option value="fa-circle-check">Verifikasi (Check)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="newLinkColor">Warna Aksen</label>
+                        <select id="newLinkColor">
+                            <option value="#2563eb">Biru (#2563eb)</option>
+                            <option value="#10b981">Hijau (#10b981)</option>
+                            <option value="#d97706">Kuning/Emas (#d97706)</option>
+                            <option value="#7c3aed">Ungu (#7c3aed)</option>
+                            <option value="#dc2626">Merah (#dc2626)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field span-4">
+                        <button type="submit" class="btn btn-primary" id="saveAdminLinkBtn">
+                            <i class="fas fa-plus-circle"></i> Simpan Link ke Firebase
+                        </button>
+                    </div>
+                </form>
+
+                <div class="links-toolbar">
+                    <div class="filter-tabs" id="linkFilterTabs">
+                        <button type="button" class="filter-tab active" data-filter="all">Semua</button>
+                        <button type="button" class="filter-tab" data-filter="konten">Event &amp; Iklan</button>
+                        <button type="button" class="filter-tab" data-filter="langganan">Langganan &amp; Paket</button>
+                        <button type="button" class="filter-tab" data-filter="user">Tim, Bot &amp; Verifikasi</button>
+                        <button type="button" class="filter-tab" data-filter="umum">Lainnya</button>
+                    </div>
+
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="linkSearchInput" placeholder="Cari nama atau URL halaman admin...">
+                    </div>
+                </div>
+
+                <div class="admin-links-grid" id="adminLinksGrid"></div>
+            </section>
+        </main>
     </div>
 
+    <div id="toastMsg" class="toast-msg">Notifikasi</div>
+
     <script>
-        document.getElementById('searchInput').addEventListener('input', function(e) {
-            const term = e.target.value.toLowerCase();
-            const items = document.querySelectorAll('.menu-item');
-            
-            items.forEach(item => {
-                const text = item.querySelector('.menu-text').innerText.toLowerCase();
-                if(text.includes(term)) {
-                    item.style.display = 'flex';
-                } else {
-                    item.style.display = 'none';
-                }
+        // Sidebar Toggle
+        const sidebar = document.getElementById('sidebar');
+        const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+        document.getElementById('openSidebarBtn').addEventListener('click', () => {
+            sidebar.classList.add('open');
+            sidebarBackdrop.classList.add('show');
+        });
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            sidebarBackdrop.classList.remove('show');
+        }
+        document.getElementById('closeSidebarBtn').addEventListener('click', closeSidebar);
+        sidebarBackdrop.addEventListener('click', closeSidebar);
+
+        window.showToast = function(msg) {
+            const el = document.getElementById('toastMsg');
+            el.textContent = msg;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 2500);
+        };
+
+        window.copyAdminUrl = function(url) {
+            navigator.clipboard.writeText(url).then(() => {
+                showToast("URL disalin: " + url);
+            }).catch(() => {
+                showToast("Gagal menyalin URL");
+            });
+        };
+
+        window.toggleUserPostsList = function(uid) {
+            const box = document.getElementById(`user-posts-${uid}`);
+            if (box) box.classList.toggle('open');
+        };
+    </script>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js';
+        import {
+            getFirestore,
+            collection,
+            getDocs,
+            addDoc,
+            deleteDoc,
+            doc,
+            serverTimestamp
+        } from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js';
+
+        const firebaseConfig = {
+            apiKey: 'AIzaSyDuN4zlRaSnmcUSuXE_E84IE7d3Mz8E-N4',
+            authDomain: 'sitenexs-62919.firebaseapp.com',
+            projectId: 'sitenexs-62919',
+            storageBucket: 'sitenexs-62919.firebasestorage.app',
+            messagingSenderId: '1060348110644',
+            appId: '1:1060348110644:web:e45af14d5f26a9cf8e6761',
+            measurementId: 'G-C7YL0Q7YRQ'
+        };
+
+        const supabaseUrl = 'https://xqcbyamxiekdxytntlno.supabase.co';
+        const avatarBucket = 'profile-photos';
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const defaultAdminLinks = [
+            {
+                id: 'default-event',
+                title: "Manajemen Event",
+                url: "https://adminpage.sitenexs.com/event",
+                category: "konten",
+                icon: "fa-calendar-check",
+                color: "#2563eb",
+                desc: "Kelola daftar webinar & workshop, jadwal, status, banner, dan foto pembicara.",
+                isDefault: true
+            },
+            {
+                id: 'default-iklan',
+                title: "Manajemen Iklan",
+                url: "https://adminpage.sitenexs.com/iklan",
+                category: "konten",
+                icon: "fa-bullhorn",
+                color: "#d97706",
+                desc: "Kelola iklan slider beranda lengkap dengan tag, link tujuan, dan crop gambar.",
+                isDefault: true
+            },
+            {
+                id: 'default-langganan',
+                title: "Kelola Langganan User",
+                url: "https://adminpage.sitenexs.com/langgananUser",
+                category: "langganan",
+                icon: "fa-id-card",
+                color: "#10b981",
+                desc: "Atur paket aktif, status langganan, dan tanggal masa berlaku akun mitra UMKM.",
+                isDefault: true
+            },
+            {
+                id: 'default-paket-utama',
+                title: "Edit Paket di Tampilan Utama",
+                url: "https://adminpage.sitenexs.com/tampilan/editPaketDiTampilanUtama",
+                category: "langganan",
+                icon: "fa-tags",
+                color: "#7c3aed",
+                desc: "Atur paket harga, diskon, countdown promo, daftar fitur, ikon, dan lencana nama paket.",
+                isDefault: true
+            },
+            {
+                id: 'default-tim',
+                title: "Tim & Jabatan",
+                url: "https://adminpage.sitenexs.com/tim",
+                category: "user",
+                icon: "fa-users-gear",
+                color: "#1d4ed8",
+                desc: "Kelola status pengembang, founder, jabatan/role tim, dan kategori user.",
+                isDefault: true
+            },
+            {
+                id: 'default-userbot',
+                title: "User Bot & Komunitas",
+                url: "https://adminpage.sitenexs.com/userBot/",
+                category: "user",
+                icon: "fa-robot",
+                color: "#dc2626",
+                desc: "Posting atas nama user, kelola like masal & auto-like, serta kelola akun bot dan komentar.",
+                isDefault: true
+            },
+            {
+                id: 'default-verifikasi',
+                title: "Verifikasi Centang Biru",
+                url: "https://adminpage.sitenexs.com/verifikasi-centang-biru",
+                category: "user",
+                icon: "fa-circle-check",
+                color: "#10b981",
+                desc: "Kelola centang biru (Verified) dan lencana kuning (Pro) pengguna secara eksklusif.",
+                isDefault: true
+            }
+        ];
+
+        let allLinks = [...defaultAdminLinks];
+        let selectedLinkCategory = 'all';
+        let usersList = [];
+        let postsList = [];
+        let dailyVisitsList = [];
+
+        let pieChart = null;
+        let lineChart = null;
+
+        function toDateSafe(val) {
+            if (!val) return null;
+            if (typeof val?.toDate === 'function') return val.toDate();
+            const d = new Date(val);
+            return Number.isNaN(d.getTime()) ? null : d;
+        }
+
+        function toMillisSafe(val) {
+            const d = toDateSafe(val);
+            return d ? d.getTime() : 0;
+        }
+
+        function formatDateTime(val) {
+            const d = toDateSafe(val);
+            if (!d) return 'Belum tercatat';
+            return d.toLocaleString('id-ID', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function formatExpiryDate(val, paketName) {
+            const pLower = (paketName || '').toLowerCase();
+            if (!val || String(val) === '2099-12-31') {
+                return (pLower.includes('basic') || pLower.includes('gratis')) ? 'Gratis / Tidak Berbatas' : 'Tidak diatur';
+            }
+            const d = toDateSafe(val);
+            if (!d) return String(val);
+            const expiredNow = d.getTime() < Date.now();
+            const label = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+            return expiredNow ? `${label} (Habis)` : `${label} (Aktif)`;
+        }
+
+        function getCategoryLabel(cat) {
+            if (cat === 'konten') return 'Event & Iklan';
+            if (cat === 'langganan') return 'Langganan & Paket';
+            if (cat === 'user') return 'Tim, Bot & Verifikasi';
+            return 'Lainnya';
+        }
+
+        function renderSidebarDynamicLinks() {
+            const wrap = document.getElementById('sidebarDynamicLinks');
+            if (!wrap) return;
+            wrap.innerHTML = allLinks.map(item => `
+                <a href="${item.url}" class="sidebar-link" title="${item.title}">
+                    <i class="fas ${item.icon || 'fa-link'}"></i>
+                    <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.title}</span>
+                </a>
+            `).join('');
+        }
+
+        function renderAdminLinksGrid() {
+            const grid = document.getElementById('adminLinksGrid');
+            const q = (document.getElementById('linkSearchInput')?.value || '').trim().toLowerCase();
+
+            document.getElementById('kpiLinks').textContent = allLinks.length;
+
+            const filtered = allLinks.filter(item => {
+                const matchCat = selectedLinkCategory === 'all' || item.category === selectedLinkCategory;
+                const matchText =
+                    !q ||
+                    (item.title || '').toLowerCase().includes(q) ||
+                    (item.url || '').toLowerCase().includes(q) ||
+                    (item.desc || '').toLowerCase().includes(q);
+                return matchCat && matchText;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:1.5rem; color:var(--text-muted);">Tidak ada link admin yang cocok.</div>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                const color = item.color || '#2563eb';
+                const bg = `${color}18`;
+                const deleteBtn = item.isDefault
+                    ? ''
+                    : `<button type="button" class="btn-icon-action del" title="Hapus Link dari Firebase" onclick="removeCustomAdminLink('${item.id}')"><i class="fas fa-trash"></i></button>`;
+
+                return `
+                    <div class="link-card">
+                        <div>
+                            <div class="link-card-top">
+                                <div class="link-icon-box" style="background:${bg}; color:${color};">
+                                    <i class="fas ${item.icon || 'fa-link'}"></i>
+                                </div>
+                                <span class="link-cat-badge">${getCategoryLabel(item.category)}</span>
+                            </div>
+                            <h3 class="link-card-title">${item.title}</h3>
+                            <div class="link-card-path">${item.url}</div>
+                            <p class="link-card-desc">${item.desc || ''}</p>
+                        </div>
+                        <div class="link-card-actions">
+                            <a href="${item.url}" class="btn-go">
+                                <span>Buka Halaman</span>
+                                <i class="fas fa-arrow-up-right-from-square" style="font-size:0.72rem;"></i>
+                            </a>
+                            <button type="button" class="btn-icon-action" title="Salin URL" onclick="copyAdminUrl('${item.url}')">
+                                <i class="far fa-copy"></i>
+                            </button>
+                            ${deleteBtn}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.removeCustomAdminLink = async function(docId) {
+            if (!confirm("Hapus link admin ini dari Firebase?")) return;
+            try {
+                await deleteDoc(doc(db, "admin_links", docId));
+                allLinks = allLinks.filter(l => l.id !== docId);
+                renderSidebarDynamicLinks();
+                renderAdminLinksGrid();
+                showToast("Link admin dihapus dari Firebase.");
+            } catch (err) {
+                console.error("Gagal menghapus link:", err);
+                showToast("Gagal menghapus link dari Firebase.");
+            }
+        };
+
+        document.getElementById('addAdminLinkForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('saveAdminLinkBtn');
+            const title = document.getElementById('newLinkTitle').value.trim();
+            const url = document.getElementById('newLinkUrl').value.trim();
+            const category = document.getElementById('newLinkCategory').value;
+            const desc = document.getElementById('newLinkDesc').value.trim();
+            const icon = document.getElementById('newLinkIcon').value;
+            const color = document.getElementById('newLinkColor').value;
+
+            if (!title || !url) return;
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+
+            const payload = {
+                title,
+                url,
+                category,
+                desc,
+                icon,
+                color,
+                createdAt: serverTimestamp()
+            };
+
+            try {
+                const docRef = await addDoc(collection(db, "admin_links"), payload);
+                allLinks.push({ id: docRef.id, ...payload, isDefault: false });
+                document.getElementById('addAdminLinkForm').reset();
+                renderSidebarDynamicLinks();
+                renderAdminLinksGrid();
+                showToast("Link admin berhasil disimpan ke Firebase!");
+            } catch (err) {
+                console.error("Gagal menyimpan link ke Firebase:", err);
+                showToast("Gagal menyimpan ke Firebase. Cek koneksi/rules.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-plus-circle"></i> Simpan Link ke Firebase';
+            }
+        });
+
+        document.querySelectorAll('#linkFilterTabs .filter-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('#linkFilterTabs .filter-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                selectedLinkCategory = tab.getAttribute('data-filter');
+                renderAdminLinksGrid();
             });
         });
+        document.getElementById('linkSearchInput').addEventListener('input', renderAdminLinksGrid);
+
+        function renderVisitorsAndNewSignups() {
+            const tbody = document.getElementById('visitorsTableBody');
+            const signupsListEl = document.getElementById('recentSignupsList');
+
+            const combinedVisitors = [];
+            dailyVisitsList.forEach(v => {
+                combinedVisitors.push({
+                    uid: v.uid || '',
+                    nama: v.nama || v.userName || 'Pengunjung',
+                    page: v.page || v.halaman || 'sitenexs.com',
+                    visitedAt: v.visitedAt || v.timestamp || v.createdAt || null
+                });
+            });
+
+            usersList.forEach(u => {
+                const hasWeb = Boolean(u.lastVisitIndexAt);
+                const hasComm = Boolean(u.lastVisitCommunityAt);
+                if (hasWeb || hasComm) {
+                    const latestMs = Math.max(toMillisSafe(u.lastVisitIndexAt), toMillisSafe(u.lastVisitCommunityAt));
+                    const pageLabel = (hasWeb && hasComm)
+                        ? 'sitenexs.com & komunitas/'
+                        : (hasComm ? 'komunitas/' : 'sitenexs.com');
+                    combinedVisitors.push({
+                        uid: u.uid,
+                        nama: u.nama,
+                        page: pageLabel,
+                        visitedAt: latestMs
+                    });
+                }
+            });
+
+            combinedVisitors.sort((a, b) => toMillisSafe(b.visitedAt) - toMillisSafe(a.visitedAt));
+            document.getElementById('kpiDailyVisits').textContent = combinedVisitors.length;
+
+            if (combinedVisitors.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:var(--text-muted);">Belum ada data kunjungan tercatat.</td></tr>';
+            } else {
+                tbody.innerHTML = combinedVisitors.slice(0, 20).map(v => {
+                    const pLower = String(v.page).toLowerCase();
+                    let pillClass = 'web';
+                    if (pLower.includes('komunitas') && (pLower.includes('sitenexs.com') || pLower.includes('index'))) pillClass = 'both';
+                    else if (pLower.includes('komunitas')) pillClass = 'comm';
+
+                    return `
+                        <tr>
+                            <td><strong>${v.nama}</strong></td>
+                            <td><span class="visit-pill ${pillClass}"><i class="fas fa-globe"></i> ${v.page}</span></td>
+                            <td style="color:var(--text-muted); font-size:0.74rem;">${formatDateTime(v.visitedAt)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            const sortedBySignup = [...usersList].sort((a, b) => toMillisSafe(b.createdAt) - toMillisSafe(a.createdAt));
+            const sevenDaysAgo = Date.now() - (7 * 24 * 60 * 60 * 1000);
+            const newSignups7d = sortedBySignup.filter(u => toMillisSafe(u.createdAt) >= sevenDaysAgo).length;
+            document.getElementById('kpiNewSignups').textContent = newSignups7d;
+
+            if (sortedBySignup.length === 0) {
+                signupsListEl.innerHTML = '<div style="text-align:center; color:var(--text-muted); font-size:0.8rem; padding:1rem;">Belum ada user terdaftar.</div>';
+            } else {
+                signupsListEl.innerHTML = sortedBySignup.slice(0, 12).map(u => {
+                    const fallbackAv = `https://ui-avatars.com/api/?name=${encodeURIComponent(u.nama)}&background=2563eb&color=fff`;
+                    return `
+                        <div class="signup-row">
+                            <div style="display:flex; align-items:center; gap:0.65rem; min-width:0;">
+                                <img src="${u.avatarUrl}" alt="${u.nama}" class="signup-avatar" onerror="this.onerror=null; this.src='${fallbackAv}';">
+                                <div style="min-width:0;">
+                                    <div style="font-size:0.82rem; font-weight:800; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${u.nama}</div>
+                                    <div style="font-size:0.7rem; color:var(--text-muted);">Daftar: ${formatDateTime(u.createdAt)}</div>
+                                </div>
+                            </div>
+                            <span class="chip-badge pkg">${u.paketLangganan}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderUsersFullDirectory() {
+            const grid = document.getElementById('usersFullGrid');
+            const q = (document.getElementById('userSearchInput')?.value || '').trim().toLowerCase();
+            const filterVal = document.getElementById('userFilterSelect')?.value || 'all';
+
+            const postsByAuthor = new Map();
+            postsList.forEach(p => {
+                const key = p.authorUid || `penulis:${p.penulis}`;
+                if (!postsByAuthor.has(key)) postsByAuthor.set(key, []);
+                postsByAuthor.get(key).push(p);
+            });
+
+            const enriched = usersList.map(u => {
+                const byUid = postsByAuthor.get(u.uid) || [];
+                const byName = postsByAuthor.get(`penulis:${u.nama}`) || [];
+                const combinedPosts = [...byUid];
+                byName.forEach(bp => {
+                    if (!combinedPosts.some(x => x.id === bp.id)) combinedPosts.push(bp);
+                });
+                return { ...u, userPosts: combinedPosts };
+            });
+
+            const filtered = enriched.filter(u => {
+                let matchFilter = true;
+                const pkgLower = (u.paketLangganan || 'Basic').toLowerCase();
+                if (filterVal === 'has_posts') matchFilter = u.userPosts.length > 0;
+                else if (filterVal === 'verified') matchFilter = u.isVerified;
+                else if (filterVal === 'pro_badge') matchFilter = u.isPro;
+                else if (filterVal === 'paid_pkg') matchFilter = !pkgLower.includes('basic') && !pkgLower.includes('gratis');
+
+                const matchSearch =
+                    !q ||
+                    u.nama.toLowerCase().includes(q) ||
+                    u.email.toLowerCase().includes(q) ||
+                    u.phone.toLowerCase().includes(q) ||
+                    u.bisnisNama.toLowerCase().includes(q) ||
+                    u.bisnisEmail.toLowerCase().includes(q) ||
+                    u.bisnisPhone.toLowerCase().includes(q) ||
+                    u.paketLangganan.toLowerCase().includes(q);
+
+                return matchFilter && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:1.5rem;">Tidak ada data user yang sesuai.</div>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map(u => {
+                const fallbackUserAv = `https://ui-avatars.com/api/?name=${encodeURIComponent(u.nama)}&background=2563eb&color=fff`;
+                const fallbackBizAv = `https://ui-avatars.com/api/?name=${encodeURIComponent(u.bisnisNama)}&background=0f172a&color=fff`;
+
+                let badgeIcons = '';
+                let badgeChips = '';
+                if (u.isVerified) {
+                    badgeIcons += `<img src="https://sitenexs.com/assets/logo/verified.png" alt="Centang Biru" class="badge-img" title="Centang Biru">`;
+                    badgeChips += `<span class="chip-badge verified"><i class="fas fa-circle-check"></i> Centang Biru</span>`;
+                }
+                if (u.isPro) {
+                    badgeIcons += `<img src="https://sitenexs.com/assets/logo/lencana.png" alt="Lencana Pro" class="badge-img" title="Lencana Pro">`;
+                    badgeChips += `<span class="chip-badge pro"><i class="fas fa-star"></i> Lencana Pro</span>`;
+                }
+                if (!u.isVerified && !u.isPro) {
+                    badgeChips = `<span class="chip-badge std">Tanpa Lencana</span>`;
+                }
+
+                const expiryText = formatExpiryDate(u.expiredAt, u.paketLangganan);
+                const postCount = u.userPosts.length;
+
+                const postsItemsHtml = postCount > 0
+                    ? u.userPosts.map(p => `
+                        <div class="mini-post-item">
+                            <strong>${p.judul || 'Tanpa Judul'} <span style="font-weight:600;">(${p.kategori || 'Diskusi'})</span></strong>
+                            <span>${p.isi || ''}</span>
+                        </div>
+                    `).join('')
+                    : '<div class="mini-post-item"><span>User ini belum membuat postingan.</span></div>';
+
+                return `
+                    <article class="user-intel-card">
+                        <div class="user-intel-header">
+                            <div class="user-intel-profile">
+                                <img src="${u.avatarUrl}" alt="${u.nama}" class="user-intel-avatar" onerror="this.onerror=null; this.src='${fallbackUserAv}';">
+                                <div style="min-width:0;">
+                                    <div style="font-size:0.92rem; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
+                                        <span>${u.nama}</span>
+                                        ${badgeIcons}
+                                    </div>
+                                    <div style="margin-top:0.25rem; display:flex; gap:0.35rem; flex-wrap:wrap;">
+                                        <span class="chip-badge pkg"><i class="fas fa-crown"></i> ${u.paketLangganan}</span>
+                                        ${badgeChips}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="user-meta-grid">
+                            <div class="user-meta-item"><i class="fas fa-envelope"></i> <span><strong>Email:</strong> ${u.email}</span></div>
+                            <div class="user-meta-item"><i class="fas fa-phone"></i> <span><strong>Telepon:</strong> ${u.phone}</span></div>
+                            <div class="user-meta-item"><i class="fas fa-hourglass-half"></i> <span><strong>Masa Habis:</strong> ${expiryText}</span></div>
+                            <div class="user-meta-item"><i class="fas fa-pen-to-square"></i> <span><strong>Postingan:</strong> ${postCount} post</span></div>
+                        </div>
+
+                        <div class="biz-strip">
+                            <div class="biz-strip-left">
+                                <img src="${u.bisnisPhoto}" alt="${u.bisnisNama}" class="biz-avatar" onerror="this.onerror=null; this.src='${fallbackBizAv}';">
+                                <div style="min-width:0;">
+                                    <div class="biz-title"><i class="fas fa-store" style="color:var(--primary); font-size:0.75rem;"></i> ${u.bisnisNama} (${u.bisnisBidang})</div>
+                                    <div class="biz-sub">Email Bisnis: ${u.bisnisEmail} • Telp Bisnis: ${u.bisnisPhone}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="user-posts-box">
+                            <div class="user-posts-head">
+                                <span><i class="fas fa-layer-group" style="color:var(--primary);"></i> Postingan yang Dibuat (${postCount})</span>
+                                <button type="button" class="btn-view-posts" onclick="toggleUserPostsList('${u.uid}')">
+                                    Lihat Isi Postingan
+                                </button>
+                            </div>
+                            <div class="mini-post-list" id="user-posts-${u.uid}">
+                                ${postsItemsHtml}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function getLast7DaysLabels() {
+            const labels = [];
+            const now = new Date();
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+                labels.push(d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }));
+            }
+            return labels;
+        }
+
+        function bucketLast7Days(dateList) {
+            const buckets = [0, 0, 0, 0, 0, 0, 0];
+            const now = new Date();
+            const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            const dayMs = 24 * 60 * 60 * 1000;
+
+            dateList.forEach(d => {
+                if (!d) return;
+                const dStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+                const diffDays = Math.floor((startOfToday - dStart) / dayMs);
+                if (diffDays >= 0 && diffDays < 7) {
+                    buckets[6 - diffDays] += 1;
+                }
+            });
+            return buckets;
+        }
+
+        function renderCharts() {
+            if (typeof Chart === 'undefined') return;
+
+            const pieMode = document.getElementById('pieChartSelect')?.value || 'badges_packages';
+            const lineMode = document.getElementById('lineChartSelect')?.value || 'daily_visits';
+
+            const pieCtx = document.getElementById('pieChartCanvas')?.getContext('2d');
+            const lineCtx = document.getElementById('lineChartCanvas')?.getContext('2d');
+            if (!pieCtx || !lineCtx) return;
+
+            let verifiedCount = 0, proCount = 0, stdCount = 0;
+            let pkgBasic = 0, pkgPro = 0, pkgVip = 0;
+            let webVisits = 0, commVisits = 0;
+
+            const webVisitDates = [];
+            const commVisitDates = [];
+            const signupDates = [];
+
+            usersList.forEach(u => {
+                if (u.isVerified) verifiedCount++;
+                else if (u.isPro) proCount++;
+                else stdCount++;
+
+                const pkgLower = (u.paketLangganan || 'Basic').toLowerCase();
+                if (pkgLower.includes('vip') || pkgLower.includes('premium') || pkgLower.includes('ultimate')) pkgVip++;
+                else if (pkgLower.includes('pro') || pkgLower.includes('business')) pkgPro++;
+                else pkgBasic++;
+
+                const idxDate = toDateSafe(u.lastVisitIndexAt);
+                const comDate = toDateSafe(u.lastVisitCommunityAt);
+                if (idxDate) { webVisits++; webVisitDates.push(idxDate); }
+                if (comDate) { commVisits++; commVisitDates.push(comDate); }
+
+                const regDate = toDateSafe(u.createdAt);
+                if (regDate) signupDates.push(regDate);
+            });
+
+            dailyVisitsList.forEach(v => {
+                const pageStr = String(v.page || v.halaman || '').toLowerCase();
+                const vDate = toDateSafe(v.visitedAt || v.timestamp || v.createdAt);
+                if (pageStr.includes('komunitas')) {
+                    commVisits++;
+                    if (vDate) commVisitDates.push(vDate);
+                } else {
+                    webVisits++;
+                    if (vDate) webVisitDates.push(vDate);
+                }
+            });
+
+            if (pieChart) pieChart.destroy();
+
+            if (pieMode === 'site_visits') {
+                pieChart = new Chart(pieCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Kunjungan sitenexs.com', 'Kunjungan Komunitas'],
+                        datasets: [{
+                            data: [webVisits, commVisits],
+                            backgroundColor: ['#2563eb', '#10b981'],
+                            borderColor: '#ffffff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }
+                    }
+                });
+            } else if (pieMode === 'posts_by_user') {
+                const countMap = new Map();
+                postsList.forEach(p => {
+                    const author = p.penulis || 'Mitra';
+                    countMap.set(author, (countMap.get(author) || 0) + 1);
+                });
+                const topEntries = Array.from(countMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 6);
+                pieChart = new Chart(pieCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: topEntries.length ? topEntries.map(e => e[0]) : ['Belum ada post'],
+                        datasets: [{
+                            data: topEntries.length ? topEntries.map(e => e[1]) : [0],
+                            backgroundColor: ['#2563eb', '#10b981', '#f59e0b', '#7c3aed', '#0284c7', '#ef4444'],
+                            borderColor: '#ffffff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '55%',
+                        plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }
+                    }
+                });
+            } else {
+                pieChart = new Chart(pieCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Centang Biru', 'Lencana Pro', 'Standar', 'Paket Basic', 'Paket Pro', 'Paket VIP/Prem'],
+                        datasets: [{
+                            data: [verifiedCount, proCount, stdCount, pkgBasic, pkgPro, pkgVip],
+                            backgroundColor: ['#2563eb', '#f59e0b', '#94a3b8', '#60a5fa', '#0284c7', '#7c3aed'],
+                            borderColor: '#ffffff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '55%',
+                        plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10.5 } } } }
+                    }
+                });
+            }
+
+            if (lineChart) lineChart.destroy();
+            const dayLabels = getLast7DaysLabels();
+
+            if (lineMode === 'new_signups') {
+                lineChart = new Chart(lineCtx, {
+                    type: 'line',
+                    data: {
+                        labels: dayLabels,
+                        datasets: [{
+                            label: 'User Baru Daftar (Harian)',
+                            data: bucketLast7Days(signupDates),
+                            borderColor: '#7c3aed',
+                            backgroundColor: 'rgba(124, 58, 237, 0.14)',
+                            borderWidth: 2.5,
+                            tension: 0.35,
+                            fill: true,
+                            pointRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+                        plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }
+                    }
+                });
+            } else if (lineMode === 'posts_growth') {
+                const postDates = postsList.map(p => toDateSafe(p.createdAt)).filter(Boolean);
+                lineChart = new Chart(lineCtx, {
+                    type: 'line',
+                    data: {
+                        labels: dayLabels,
+                        datasets: [{
+                            label: 'Postingan Baru (Harian)',
+                            data: bucketLast7Days(postDates),
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.14)',
+                            borderWidth: 2.5,
+                            tension: 0.35,
+                            fill: true,
+                            pointRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+                        plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }
+                    }
+                });
+            } else {
+                lineChart = new Chart(lineCtx, {
+                    type: 'line',
+                    data: {
+                        labels: dayLabels,
+                        datasets: [
+                            {
+                                label: 'Kunjungan sitenexs.com',
+                                data: bucketLast7Days(webVisitDates),
+                                borderColor: '#2563eb',
+                                backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                                borderWidth: 2,
+                                tension: 0.35,
+                                fill: true,
+                                pointRadius: 3.5
+                            },
+                            {
+                                label: 'Kunjungan Komunitas',
+                                data: bucketLast7Days(commVisitDates),
+                                borderColor: '#10b981',
+                                backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                                borderWidth: 2,
+                                tension: 0.35,
+                                fill: true,
+                                pointRadius: 3.5
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+                        plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }
+                    }
+                });
+            }
+        }
+
+        document.getElementById('pieChartSelect')?.addEventListener('change', renderCharts);
+        document.getElementById('lineChartSelect')?.addEventListener('change', renderCharts);
+        document.getElementById('userSearchInput')?.addEventListener('input', renderUsersFullDirectory);
+        document.getElementById('userFilterSelect')?.addEventListener('change', renderUsersFullDirectory);
+
+        async function loadAllDashboardData() {
+            const refreshBtn = document.getElementById('refreshDataBtn');
+            const chip = document.getElementById('dbStatusChip');
+            refreshBtn.disabled = true;
+
+            try {
+                const [usersSnap, postsSnap, linksSnap, visitsSnap] = await Promise.all([
+                    getDocs(collection(db, "users")),
+                    getDocs(collection(db, "forum_posts")),
+                    getDocs(collection(db, "admin_links")).catch(() => ({ forEach: () => {} })),
+                    getDocs(collection(db, "daily_visits")).catch(() => ({ forEach: () => {} }))
+                ]);
+
+                usersList = [];
+                let badgedCount = 0;
+
+                usersSnap.forEach(docSnap => {
+                    const d = docSnap.data();
+                    const uid = docSnap.id;
+                    const nama = d.namaLengkap || (d.namaDepan ? d.namaDepan + (d.namaBelakang ? ' ' + d.namaBelakang : '') : '') || 'Mitra Sitenexs';
+                    const isVerified = Boolean(d.isVerified);
+                    const isPro = Boolean(d.isPro) || Boolean(d.lencanaKuning) || Boolean(d.isLencanaKuning);
+                    if (isVerified || isPro) badgedCount++;
+
+                    const avatarUrl = `${supabaseUrl}/storage/v1/object/public/${avatarBucket}/${encodeURIComponent(uid)}/profile-photo`;
+                    const bisnisNama = d.bisnis?.nama || d.namaBisnis || 'Belum diatur';
+                    const bisnisPhoto = d.bisnis?.fotoProfil || d.bisnis?.foto || d.bisnis?.logo || d.fotoBisnis || avatarUrl;
+
+                    usersList.push({
+                        uid,
+                        nama,
+                        email: d.email || d.akun || 'Tidak dicantumkan',
+                        phone: d.telepon || d.noHp || d.phone || d.whatsapp || 'Tidak dicantumkan',
+                        paketLangganan: d.paketLangganan || d.paket || 'Basic',
+                        expiredAt: d.expiredAt || d.masaHabis || null,
+                        isVerified,
+                        isPro,
+                        avatarUrl,
+                        bisnisNama,
+                        bisnisBidang: d.bisnis?.bidang || d.bidangUsaha || 'Usaha Lokal',
+                        bisnisEmail: d.bisnis?.email || d.emailBisnis || d.email || 'Tidak dicantumkan',
+                        bisnisPhone: d.bisnis?.telepon || d.bisnis?.noHp || d.bisnis?.whatsapp || d.teleponBisnis || 'Tidak dicantumkan',
+                        bisnisPhoto,
+                        createdAt: d.createdAt || null,
+                        lastVisitIndexAt: d.lastVisitIndexAt || null,
+                        lastVisitCommunityAt: d.lastVisitCommunityAt || null
+                    });
+                });
+
+                postsList = [];
+                postsSnap.forEach(docSnap => {
+                    const p = docSnap.data();
+                    postsList.push({
+                        id: docSnap.id,
+                        authorUid: p.authorUid || '',
+                        penulis: p.penulis || 'Mitra Sitenexs',
+                        judul: p.judul || 'Tanpa Judul',
+                        isi: p.isi || '',
+                        kategori: p.kategori || 'Diskusi',
+                        createdAt: p.createdAt || null
+                    });
+                });
+
+                dailyVisitsList = [];
+                visitsSnap.forEach(docSnap => {
+                    dailyVisitsList.push({ id: docSnap.id, ...docSnap.data() });
+                });
+
+                const customLinks = [];
+                linksSnap.forEach(docSnap => {
+                    const l = docSnap.data();
+                    if (l.url) {
+                        customLinks.push({
+                            id: docSnap.id,
+                            title: l.title || 'Halaman Admin',
+                            url: l.url,
+                            category: l.category || 'umum',
+                            icon: l.icon || 'fa-link',
+                            color: l.color || '#2563eb',
+                            desc: l.desc || '',
+                            isDefault: false
+                        });
+                    }
+                });
+
+                allLinks = [...defaultAdminLinks, ...customLinks];
+
+                document.getElementById('kpiUsers').textContent = usersList.length;
+                document.getElementById('kpiPosts').textContent = postsList.length;
+                document.getElementById('kpiBadgedUsers').textContent = badgedCount;
+
+                chip.style.background = '#ecfdf5';
+                chip.style.color = '#047857';
+                chip.style.borderColor = '#a7f3d0';
+                chip.innerHTML = `<span class="status-dot"></span><span class="chip-label">Firestore Terhubung</span>`;
+
+                renderSidebarDynamicLinks();
+                renderAdminLinksGrid();
+                renderVisitorsAndNewSignups();
+                renderUsersFullDirectory();
+                renderCharts();
+            } catch (err) {
+                console.error("Gagal memuat data panel admin:", err);
+                chip.style.background = '#fef2f2';
+                chip.style.color = '#b91c1c';
+                chip.style.borderColor = '#fecaca';
+                chip.innerHTML = `<i class="fas fa-triangle-exclamation"></i><span class="chip-label">Cek Koneksi / Rules</span>`;
+                renderSidebarDynamicLinks();
+                renderAdminLinksGrid();
+            } finally {
+                refreshBtn.disabled = false;
+            }
+        }
+
+        document.getElementById('refreshDataBtn').addEventListener('click', loadAllDashboardData);
+        loadAllDashboardData();
     </script>
 </body>
 </html>
